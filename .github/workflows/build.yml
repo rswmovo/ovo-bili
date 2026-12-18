@@ -18,7 +18,7 @@ jobs:
         run: brew install meson ninja pkg-config nasm yasm || true
 
       - name: 构建（含 MediaKit 的 ffmpeg / mpv）
-        run: ./build.sh --release
+        run: bash ./build.sh --release
         env:
           PILI_FAST_BUILD: "1"
 
