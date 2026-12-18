@@ -1,0 +1,35 @@
+name: build-ipa
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  ipa:
+    runs-on: macos-14
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 环境信息
+        run: |
+          xcodebuild -version
+          sw_vers
+
+      - name: 安装构建依赖
+        run: brew install meson ninja pkg-config nasm yasm || true
+
+      - name: 构建（含 MediaKit 的 ffmpeg / mpv）
+        run: ./build.sh --release
+        env:
+          PILI_FAST_BUILD: "1"
+
+      - name: 收集产物
+        run: |
+          mkdir -p out
+          cp dist/*.ipa out/ 2>/dev/null || true
+          ls -lh out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ovo-bili-ipa
+          path: out/*.ipa
+          if-no-files-found: error
