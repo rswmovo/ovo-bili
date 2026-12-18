@@ -15,7 +15,15 @@ jobs:
           sw_vers
 
       - name: 安装构建依赖
-        run: brew install meson ninja pkg-config nasm yasm || true
+        run: |
+          brew install meson ninja pkg-config nasm yasm || true
+          python3 -m pip install --user jinja2 || python3 -m pip install --user --break-system-packages jinja2 || true
+
+      - name: 缓存媒体库构建
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/piliplus-native
+          key: media-${{ hashFiles('MediaKit/patches/**', 'MediaKit/build-*.sh', 'MediaKit/build-*.py') }}
 
       - name: 构建（含 MediaKit 的 ffmpeg / mpv）
         run: bash ./build.sh --release
