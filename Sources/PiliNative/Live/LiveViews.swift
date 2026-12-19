@@ -16,6 +16,13 @@ struct LiveDirectory: View {
   @State private var sort: String?
   @State private var feedback: LiveRoom?
   @EnvironmentObject private var accounts: AccountContext
+  /// 赛事页地址：深色用 night=1，浅色用 night=0
+  private var matchURL: URL {
+    let base = "https://www.bilibili.com/h5/match/data/home?navhide=1&native.theme="
+    let tail = colorScheme == .dark ? "2&night=1" : "1&night=0"
+    return URL(string: base + tail) ?? URL(string: "https://www.bilibili.com")!
+  }
+
   private var owner: String? { accounts.state.owner(.role(.recommend)) }
   private var scope: String {
     "\(area ?? -1):\(child ?? ""):\(mobile):\(sort ?? ""):\(owner ?? "")"
@@ -64,7 +71,7 @@ struct LiveDirectory: View {
               Label("关注", systemImage: "heart").font(.subheadline)
             }.piliGlassButton()
             NavigationLink {
-              SitePage(url: URL(string: colorScheme == .dark ? "https://www.bilibili.com/h5/match/data/home?navhide=1&native.theme=2&night=1" : "https://www.bilibili.com/h5/match/data/home?navhide=1&native.theme=1&night=0")!)
+              SitePage(url: matchURL)
             } label: {
               Label("赛事", systemImage: "gamecontroller").font(.subheadline)
             }.piliGlassButton()
@@ -930,3 +937,4 @@ private struct LiveChromeFade: ViewModifier {
       .animation(.easeOut(duration: 0.2), value: shown)
   }
 }
+

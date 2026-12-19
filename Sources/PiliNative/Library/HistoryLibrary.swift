@@ -200,7 +200,11 @@ struct ProfileFullHistory: View {
         category = next
         reset()
       }),
-      title: { type in type == "all" ? "全部" : tabs.first { $0.type == type }?.name ?? type })
+      title: { type in
+        if type == "all" { return "全部" }
+        let hit = tabs.first { $0.type == type }
+        return hit?.name ?? type
+      })
   }
   private func setTerm(_ text: String) {
     let next = text.trimmingCharacters(in: .whitespacesAndNewlines)
