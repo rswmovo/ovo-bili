@@ -555,7 +555,6 @@ struct CreatorSpace: View {
       InlinePagerFooter(pager: bangumi, empty: "暂无追番")
     case .cheese:
       SpaceLinkRow(title: "查看全部课程", symbol: "graduationcap") { CoursesView(mid: String(mid)) }
-    case .shop:
     default:
       EmptyView()
     }
