@@ -9,13 +9,6 @@ struct CreatorLibrary: View {
     case articles = "专栏投稿"
     case albums = "音乐投稿"
   }
-  private var headingView: AnyView? {
-    guard let n = songCount, n > 0 else { return nil }
-    let unit: String = kind == .albums ? "首" : "项"
-    let text = Text("共" + String(n) + unit)
-    return AnyView(text.font(.subheadline).foregroundStyle(.secondary))
-  }
-
   var body: some View {
     List {
       Section("投稿") {
@@ -60,6 +53,13 @@ struct CreatorWorks: View {
   @State private var songCount:Int?
   @State private var firstAudio:Int64?
   @State private var playAll=false
+  private var headingView: AnyView? {
+    guard let n = songCount, n > 0 else { return nil }
+    let unit: String = kind == .albums ? "首" : "项"
+    let text = Text("共" + String(n) + unit)
+    return AnyView(text.font(.subheadline).foregroundStyle(.secondary))
+  }
+
   var body: some View {
     PageList(empty: "暂无公开内容", grid: kind == .likes || kind == .coins, autoMore: true, heading: headingView) { cursor in
       let page = Int(cursor ?? "1") ?? 1
