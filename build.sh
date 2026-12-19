@@ -65,7 +65,8 @@ if [[ $mode == --prepare ]]; then
   exit 0
 fi
 
-derived="$root/build/DerivedData"
+# 派生数据放到极短路径下：Xcode 26 在超长路径上会偶发打不开 *.d 依赖文件
+derived="${PILI_DERIVED:-/tmp/ovo-dd}"
 xcode=(xcodebuild -project "$root/LiLite.xcodeproj" -scheme LiLite -derivedDataPath "$derived"
   -skipPackagePluginValidation -skipMacroValidation)
 
