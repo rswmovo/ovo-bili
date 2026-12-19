@@ -108,7 +108,9 @@ if [[ $discovery == personal ]]; then
 fi
 settings=(INFOPLIST_FILE="$staging/Resources/Info.plist" CODE_SIGN_ENTITLEMENTS="$staging/Resources/PiliPlus.entitlements"
   # 关闭整模块优化：CI 上 WMO 会撞 "unable to open dependencies file"，单文件编译更稳
-  SWIFT_COMPILATION_MODE=singlefile COMPILER_INDEX_STORE_ENABLE=NO ONLY_ACTIVE_ARCH=YES)
+  SWIFT_COMPILATION_MODE=singlefile COMPILER_INDEX_STORE_ENABLE=NO ONLY_ACTIVE_ARCH=YES
+  SWIFT_ENABLE_INCREMENTAL_WHOLE_MODULE_OPTIMIZATION=NO
+  'OTHER_SWIFT_FLAGS=$(inherited) -no-whole-module-optimization')
 if [[ $signed == 1 ]]; then
   team=${PILI_TEAM:?Set PILI_TEAM to your Apple team ID and sign in to Xcode (Settings > Accounts)}
   # Personal-team builds keep the identifier of the app already installed on the phone.
