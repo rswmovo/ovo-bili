@@ -227,10 +227,9 @@ struct FeedView: View {
         .onGeometryChange(for: FeedHeaderInsets.self) { proxy in
           // Scaled, the regions come in unscaled coordinates: the Dynamic Island landed inside
           // the header and pushed it, with the feed under it, off to the right edge.
-          guard #available(iOS 27.1, *), !interfaceScaled else { return FeedHeaderInsets(width: proxy.size.width) }
+          guard !interfaceScaled else { return FeedHeaderInsets(width: proxy.size.width) }
           var insets = FeedHeaderInsets.avoiding(width: proxy.size.width, height: headerHeight + top,
-            divisions: proxy.reservedRegions(kind: .division).filter(\.isActive).map(\.frame),
-            occlusions: proxy.reservedRegions(kind: .occlusion).filter(\.isActive).map(\.frame))
+            divisions: [], occlusions: [])
           insets.width = proxy.size.width
           return insets
         } action: { next in
