@@ -37,13 +37,25 @@ struct SharedFollowing: View {
       } row: { person in
         CreatorLink(person: person)
       }
-    }.navigationTitle(alsoFollowsCreator ? "我关注的" + (total.map(String.init) ?? "") + "人也关注了" + (remoteName ?? "TA") : (remoteName.map { "我与" + $0 + "的" } ?? "") + "共同关注")
+    }
+    .navigationTitle(titleText)
     .task(id: "\(mid):\(accounts.state.active ?? "")") {
       remoteName = nil
       guard accounts.state.active == uid else { return }
       let name = try? await BiliAPI.shared.creatorCardName(String(mid), owner: uid)
       if !Task.isCancelled, accounts.state.active == uid { remoteName = name }
     }
+  }
+
+  /// 拆成独立字符串，绕开类型推断超时
+  private var titleText: String {
+    let name = remoteName ?? "TA"
+    if alsoFollowsCreator {
+      let count = total.map(String.init) ?? ""
+      return "我关注的" + count + "人也关注了" + name
+    }
+    if let remoteName { return "我与" + remoteName + "的" + "共同关注" }
+    return "共同关注"
   }
 }
 struct CreatorGroupEditor: View {
