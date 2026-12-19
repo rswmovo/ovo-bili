@@ -60,7 +60,15 @@ struct CreatorGuards: View {
         "/xlive/app-ucenter/v1/guard/MainGuardCardAll",
         ["page": String(page), "page_size": "20", "ruid": String(mid)],
         host: "api.live.bilibili.com", expectedAccount: accounts.state.active ?? "", as: Payload.self)
-      return Page(items: (r.guard_top_list ?? []).enumerated().map { Ranked(rank: (page - 1) * 20 + $0.offset + 1, member: $0.element) }, next: r.has_more == 1 && !(r.guard_top_list ?? []).isEmpty ? String(page + 1) : nil)
+      let list: [Payload.Row] = r.guard_top_list ?? []
+      let base: Int = (page - 1) * 20
+      let rankRows: [Ranked] = list.enumerated().map { pair in
+        let rankValue: Int = base + pair.offset + 1
+        return Ranked(rank: rankValue, member: pair.element)
+      }
+      let hasMore: Bool = (r.has_more == 1) && !list.isEmpty
+      let nextCursor: String? = hasMore ? String(page + 1) : nil
+      return Page(items: rankRows, next: nextCursor)
     } row: { entry in
       let r = entry.member
       PlainRowLink {
@@ -71,6 +79,15 @@ struct CreatorGuards: View {
           tag: r.guard_level.flatMap { [1: "总督", 2: "提督", 3: "舰长"][$0] },
           tagColor: r.guard_level == 1 ? .red : r.guard_level == 2 ? .purple : .blue)
       }
-    }.id(accounts.state.active).navigationTitle((name.map { $0 + "的" } ?? "") + "舰队" + (total.map { "（" + String($0) + "）" } ?? ""))
+    }.id(accounts.state.active).navigationTitle(titleText)
+  }
+
+  private var titleText: String {
+    let prefix: String = name.map { $0 + "的" } ?? ""
+    var suffix: String = ""
+    if let total {
+      suffix = "（" + String(total) + "）"
+    }
+    return prefix + "舰队" + suffix
   }
 }
